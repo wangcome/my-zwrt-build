@@ -87,19 +87,13 @@ jobs:
           # 【方式 B】直接克隆单个第三方插件仓库到 package/custom/：
           # mkdir -p package/custom
           # git clone --depth=1 https://github.com/<owner>/<plugin-repo>.git package/custom/<plugin-repo>
-          git clone --depth=1 -b v5 https://github.com/sbwml/luci-app-mosdns package/mosdns
-          sed -i '1i src-git passwall_luci https://github.com/Openwrt-Passwall/openwrt-passwall.git;main' feeds.conf.default
-          sed -i '1i src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main' feeds.conf.default
+          echo "src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main" >> feeds.conf.default
 
       - name: Update & install feeds
         working-directory: zwrt
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
-          # sing-box 锁定 1.12.10（1.14 hy2 不兼容，实测）
-          sed -i 's/^PKG_VERSION:=.*/PKG_VERSION:=1.12.10/' feeds/passwall_packages/sing-box/Makefile
-          sed -i 's/^PKG_HASH:=.*/PKG_HASH:=476de60d3592e41ac1f0f4ae011c63b9f40adc4a6b4f8abe3c16593d3edf0d04/' feeds/passwall_packages/sing-box/Makefile
-          grep -E '^PKG_(VERSION|HASH)' feeds/passwall_packages/sing-box/Makefile
 
       - name: Apply .config
         env:

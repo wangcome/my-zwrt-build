@@ -96,6 +96,10 @@ jobs:
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+          # sing-box 锁定 1.12.10（1.14 hy2 不兼容，实测）
+          sed -i 's/^PKG_VERSION:=.*/PKG_VERSION:=1.12.10/' feeds/passwall_packages/sing-box/Makefile
+          sed -i 's/^PKG_HASH:=.*/PKG_HASH:=476de60d3592e41ac1f0f4ae011c63b9f40adc4a6b4f8abe3c16593d3edf0d04/' feeds/passwall_packages/sing-box/Makefile
+          grep -E '^PKG_(VERSION|HASH)' feeds/passwall_packages/sing-box/Makefile
 
       - name: Apply .config
         env:
@@ -138,7 +142,7 @@ jobs:
           ALL_KMODS: ${{ inputs.all_kmods || false }}
         run: |
           mkdir -p release
-          find zwrt/bin/targets/zte/zx279133 -maxdepth 1 -type f -exec cp -v {} release/ \;
+          cp -v zwrt/bin/targets/zte/zx279133/*-initramfs.itb zwrt/bin/targets/zte/zx279133/*-squashfs-sysupgrade.bin zwrt/bin/targets/zte/zx279133/*.manifest release/
           if [ "${ALL_KMODS}" = "true" ] && [ -d zwrt/bin/targets/zte/zx279133/packages ]; then
             tar -C zwrt/bin/targets/zte/zx279133 -cf - packages | zstd -T0 -9 -o release/zwrt-kmods-packages.tar.zst
           fi

@@ -97,7 +97,7 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
           rm -rf feeds/packages/lang/golang
-          git clone --depth=1 -b 26.x https://github.com/sbwml/packages_lang_golang feeds/packages/lang/golang
+          git clone --depth=1 -b 27.x https://github.com/sbwml/packages_lang_golang feeds/packages/lang/golang
 
       - name: Apply .config
         env:

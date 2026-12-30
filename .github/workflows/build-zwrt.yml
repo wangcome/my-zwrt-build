@@ -87,6 +87,9 @@ jobs:
           # 【方式 B】直接克隆单个第三方插件仓库到 package/custom/：
           # mkdir -p package/custom
           # git clone --depth=1 https://github.com/<owner>/<plugin-repo>.git package/custom/<plugin-repo>
+          git clone --depth=1 -b v5 https://github.com/sbwml/luci-app-mosdns package/mosdns
+          sed -i '1i src-git passwall_luci https://github.com/Openwrt-Passwall/openwrt-passwall.git;main' feeds.conf.default
+          sed -i '1i src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main' feeds.conf.default
           echo "src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main" >> feeds.conf.default
 
       - name: Update & install feeds
@@ -94,6 +97,10 @@ jobs:
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+          # sing-box 锁定 1.12.10（1.14 hy2 不兼容，实测）
+          sed -i 's/^PKG_VERSION:=.*/PKG_VERSION:=1.12.10/' feeds/passwall_packages/sing-box/Makefile
+          sed -i 's/^PKG_HASH:=.*/PKG_HASH:=476de60d3592e41ac1f0f4ae011c63b9f40adc4a6b4f8abe3c16593d3edf0d04/' feeds/passwall_packages/sing-box/Makefile
+          grep -E '^PKG_(VERSION|HASH)' feeds/passwall_packages/sing-box/Makefile
 
       - name: Apply .config
         env:
@@ -102,6 +109,8 @@ jobs:
           ALL_KMODS: ${{ inputs.all_kmods || false }}
         run: |
           cp "${CONFIG_FILE}" zwrt/.config
+          # 第三方 feed 不写进固件软件源，避免生成不存在的 apk 源路径导致 apk update 失败
+          printf '\n# CONFIG_FEED_passwall_luci is not set\n# CONFIG_FEED_passwall_packages is not set\n# CONFIG_FEED_nikki is not set\n' >> zwrt/.config
           if [ "${ENABLE_CCACHE}" = "true" ]; then
             printf '\nCONFIG_DEVEL=y\nCONFIG_CCACHE=y\n' >> zwrt/.config
           fi

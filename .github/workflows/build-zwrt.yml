@@ -134,7 +134,7 @@ jobs:
           if [ "${ENABLE_CCACHE}" = "true" ]; then
             CCACHE_DIR="$PWD/.ccache" ccache -z || true
           fi
-          make -j$(nproc) || make -j1 V=s
+          make -j$(nproc) || { make package/feeds/packages/yq/compile -j1 V=s && make -j$(nproc); }
           if [ "${ENABLE_CCACHE}" = "true" ]; then
             echo "===== ccache 命中率统计 ====="
             CCACHE_DIR="$PWD/.ccache" ccache -s || true

@@ -125,6 +125,8 @@ jobs:
         run: |
           make download -j$(nproc)
           find dl -size -1024c -exec rm -f {} \;
+          # 清掉缓存里可能残缺的 cobra 模块（yq 报 undefined: preExecHookFn），强制重新拉取
+          rm -rf dl/go-mod-cache/github.com/spf13 dl/go-mod-cache/cache/download/github.com/spf13
 
       - name: Build firmware
         working-directory: zwrt
@@ -134,7 +136,7 @@ jobs:
           if [ "${ENABLE_CCACHE}" = "true" ]; then
             CCACHE_DIR="$PWD/.ccache" ccache -z || true
           fi
-          make -j$(nproc) || { make package/feeds/packages/yq/compile -j1 V=s && make -j$(nproc); }
+          make -j$(nproc) || { make package/feeds/packages/yq/compile -j1 V=s && make -j$(nproc); } || exit 1
           if [ "${ENABLE_CCACHE}" = "true" ]; then
             echo "===== ccache 命中率统计 ====="
             CCACHE_DIR="$PWD/.ccache" ccache -s || true
@@ -157,6 +159,6 @@ jobs:
           tag_name: ${{ steps.zwrt.outputs.tag }}
           name: "ZWRT ${{ steps.zwrt.outputs.tag }}"
           body: |
-            - Source: `fxfall/ZWRT@next` (`${{ steps.zwrt.outputs.sha }}`)
+            - Source: `fxfall/ZWRT@master` (`${{ steps.zwrt.outputs.sha }}`)
             - Config: `${{ inputs.config_file || 'configs/my.config' }}`
           files: release/*
